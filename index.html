@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMUL-QUASI · Rémunération du dirigeant 2026</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="app">
+    <h1>SIMUL-QUASI · Rémunération du dirigeant</h1>
+    <div class="subtitle">Comparateur fiscal & social · Épargne salariale · PER · Avantages · Holding · Pistes de réflexion</div>
+    <div class="banner-meta">
+      <span>Année de référence : <b id="meta-annee">—</b></span>
+      <span>PASS : <b id="meta-pass">—</b></span>
+      <span>SMIC annuel brut : <b id="meta-smic">—</b></span>
+      <span>Dernière mise à jour : <b id="meta-maj">—</b></span>
+    </div>
+  </header>
+
+  <main>
+    <nav class="tabs">
+      <button class="tab active" data-target="panel-profil">1. Profil</button>
+      <button class="tab" data-target="panel-comparateur">2. Salaire vs Dividendes</button>
+      <button class="tab" data-target="panel-epargne">3. Épargne salariale</button>
+      <button class="tab" data-target="panel-per">4. PER</button>
+      <button class="tab" data-target="panel-avantages">5. Avantages annexes</button>
+      <button class="tab" data-target="panel-holding">6. Holding & restructuration</button>
+      <button class="tab" data-target="panel-insights">7. Pistes de réflexion</button>
+    </nav>
+
+    <!-- ============================ PROFIL ============================ -->
+    <section id="panel-profil" class="panel active">
+      <h2 class="section-title">Profil dirigeant & société</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="statut">Statut juridique</label>
+          <select id="statut">
+            <option value="SAS">Président SAS / SASU (assimilé salarié)</option>
+            <option value="SARL_MAJ">Gérant majoritaire SARL / EURL (TNS)</option>
+            <option value="SARL_MIN">Gérant minoritaire / égalitaire SARL (assimilé)</option>
+            <option value="EURL_TNS">Gérant EURL à l'IS (TNS)</option>
+            <option value="EI">Entrepreneur individuel</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="resultat">Résultat avant rémunération (€/an)</label>
+          <input type="number" id="resultat" value="150000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="capitauxPropres">Capitaux propres (€)</label>
+          <input type="number" id="capitauxPropres" value="50000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="parts">Parts fiscales du foyer</label>
+          <input type="number" id="parts" value="2" step="0.5" min="1" max="6" />
+        </div>
+        <div class="field">
+          <label for="autresRevenus">Autres revenus du foyer (€)</label>
+          <input type="number" id="autresRevenus" value="0" step="1000" />
+        </div>
+        <div class="field">
+          <label for="age">Âge du dirigeant</label>
+          <input type="number" id="age" value="45" min="18" max="80" />
+        </div>
+        <div class="field">
+          <label for="anneesActivite">Années d'activité</label>
+          <input type="number" id="anneesActivite" value="5" min="0" max="50" />
+        </div>
+        <div class="field">
+          <label for="effectif">Effectif salarié (hors dirigeant)</label>
+          <input type="number" id="effectif" value="3" min="0" />
+        </div>
+        <div class="field">
+          <label class="field-checkbox"><input type="checkbox" id="isReduit" checked /> Éligible IS taux réduit (CA < 10 M€, capital libéré)</label>
+        </div>
+      </div>
+
+      <h3 class="section-title">Stratégie de rémunération</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="partSalaire">Part en salaire / rémunération (mix) — <span id="partSalaireLabel">50 %</span></label>
+          <input type="range" id="partSalaire" min="0" max="100" value="50" />
+        </div>
+        <div class="field">
+          <label class="field-checkbox"><input type="checkbox" id="optionBareme" /> Option barème progressif sur dividendes (au lieu du PFU)</label>
+        </div>
+      </div>
+
+      <h3 class="section-title">Dispositifs en place</h3>
+      <div class="form-grid">
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="hasInteressement" checked /> Accord d'intéressement</label></div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="hasParticipation" /> Accord de participation</label></div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="hasPEE" checked /> PEE</label></div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="hasPERCOL" checked /> PERCOL / PERECO</label></div>
+      </div>
+    </section>
+
+    <!-- ============================ COMPARATEUR ============================ -->
+    <section id="panel-comparateur" class="panel">
+      <h2 class="section-title">Comparateur Salaire vs Dividendes</h2>
+      <p style="color:var(--text-soft);margin-top:0">
+        Quatre stratégies sont chiffrées à partir des paramètres saisis dans le Profil. L'efficacité fiscale = net en poche dirigeant / résultat avant rémunération.
+      </p>
+      <div id="scenarios-grid" class="scenario-grid"></div>
+    </section>
+
+    <!-- ============================ ÉPARGNE SALARIALE ============================ -->
+    <section id="panel-epargne" class="panel">
+      <h2 class="section-title">Épargne salariale — enveloppe maximale</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="esBrut">Rémunération brute du dirigeant (€)</label>
+          <input type="number" id="esBrut" value="60000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="masseSalariale">Masse salariale brute totale (€)</label>
+          <input type="number" id="masseSalariale" value="200000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="beneficeNetES">Bénéfice net comptable (€)</label>
+          <input type="number" id="beneficeNetES" value="100000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="valeurAjoutee">Valeur ajoutée (€)</label>
+          <input type="number" id="valeurAjoutee" value="400000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="salairesES">Salaires bruts (S) (€)</label>
+          <input type="number" id="salairesES" value="200000" step="1000" />
+        </div>
+      </div>
+      <div id="epargne-result"></div>
+    </section>
+
+    <!-- ============================ PER ============================ -->
+    <section id="panel-per" class="panel">
+      <h2 class="section-title">PER — Plan Épargne Retraite</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="perRevenuPro">Revenu professionnel (€)</label>
+          <input type="number" id="perRevenuPro" value="80000" step="1000" />
+        </div>
+        <div class="field">
+          <label for="perTMI">TMI applicable (%)</label>
+          <input type="number" id="perTMI" value="30" step="1" min="0" max="45" />
+        </div>
+        <div class="field">
+          <label for="perVersement">Versement envisagé (€)</label>
+          <input type="number" id="perVersement" value="8000" step="500" />
+        </div>
+      </div>
+      <div id="per-result"></div>
+    </section>
+
+    <!-- ============================ AVANTAGES ============================ -->
+    <section id="panel-avantages" class="panel">
+      <h2 class="section-title">Avantages annexes & accessoires</h2>
+      <h3 class="section-title">Véhicule de fonction</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="vehValeur">Valeur d'achat TTC (€)</label>
+          <input type="number" id="vehValeur" value="35000" step="1000" />
+        </div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="vehAncien" /> Véhicule > 5 ans</label></div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="vehCarb" /> Carburant pris en charge</label></div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="vehElec" checked /> Véhicule électrique (abattement 50%)</label></div>
+      </div>
+      <h3 class="section-title">Titres restaurant</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="trJours">Jours travaillés / an</label>
+          <input type="number" id="trJours" value="220" />
+        </div>
+        <div class="field">
+          <label for="trValeur">Valeur faciale (€)</label>
+          <input type="number" id="trValeur" value="11" step="0.5" />
+        </div>
+        <div class="field">
+          <label for="trPart">Part employeur (%)</label>
+          <input type="number" id="trPart" value="60" min="50" max="60" />
+        </div>
+      </div>
+      <div id="avantages-result"></div>
+    </section>
+
+    <!-- ============================ HOLDING ============================ -->
+    <section id="panel-holding" class="panel">
+      <h2 class="section-title">Holding, dividendes & changement de structure</h2>
+      <h3 class="section-title">Régime mère-fille / intégration fiscale</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="holdDiv">Dividendes remontés à la holding (€)</label>
+          <input type="number" id="holdDiv" value="100000" step="1000" />
+        </div>
+        <div class="field"><label class="field-checkbox"><input type="checkbox" id="holdIntegration" /> Intégration fiscale (≥95%)</label></div>
+      </div>
+      <h3 class="section-title">Apport-cession 150-0 B ter</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="acPrix">Prix de cession (€)</label>
+          <input type="number" id="acPrix" value="1000000" step="10000" />
+        </div>
+        <div class="field">
+          <label for="acPV">Plus-value latente (€)</label>
+          <input type="number" id="acPV" value="800000" step="10000" />
+        </div>
+      </div>
+      <h3 class="section-title">Pacte Dutreil — transmission</h3>
+      <div class="form-grid">
+        <div class="field">
+          <label for="dutreilValeur">Valeur des titres transmis (€)</label>
+          <input type="number" id="dutreilValeur" value="2000000" step="10000" />
+        </div>
+      </div>
+      <div id="holding-result"></div>
+    </section>
+
+    <!-- ============================ PISTES ============================ -->
+    <section id="panel-insights" class="panel">
+      <h2 class="section-title">Pistes de réflexion personnalisées</h2>
+      <p style="color:var(--text-soft);margin-top:0">
+        Recommandations dynamiques générées à partir du profil et des paramètres. Niveaux : <em>info</em>, <em>opportunité</em>, <em>vigilance</em>, <em>alerte</em>.
+      </p>
+      <div id="insights-list" class="insights-list"></div>
+    </section>
+  </main>
+
+  <footer class="app">
+    SIMUL-QUASI · simulateur de rémunération du dirigeant — paramètres centralisés dans <code>assets/parameters.js</code> (mise à jour annuelle).
+    Outil indicatif — ne constitue pas un conseil fiscal, social ou patrimonial.
+  </footer>
+
+  <script src="assets/parameters.js"></script>
+  <script src="assets/calculators.js"></script>
+  <script src="assets/insights.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
